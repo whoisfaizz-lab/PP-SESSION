@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examify | Past Paper Test Series</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-green: #0aff0a;
+            --neon-pink: #ff00ff;
+            --neon-purple: #bc13fe;
+            --neon-gold: #ffd700;
+            --neon-red: #ff3131;
+            --bg-dark: #050510;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a1a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--neon-gold); }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(20, 20, 35, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2); /* Gold shadow for premium feel */
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        /* Glitch Effect for Logo */
+        .glitch { position: relative; }
+        .glitch::before, .glitch::after {
+            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+        .glitch::before {
+            left: 2px; text-shadow: -1px 0 var(--neon-red); clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px; text-shadow: -1px 0 var(--neon-blue); clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim { 0% { clip: rect(12px, 9999px, 81px, 0); } 100% { clip: rect(22px, 9999px, 126px, 0); } }
+        @keyframes glitch-anim-2 { 0% { clip: rect(65px, 9999px, 100px, 0); } 100% { clip: rect(15px, 9999px, 85px, 0); } }
+
+        /* Custom Animation */
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spin-slow 4s linear infinite; }
+
+        /* Price Tag Animation */
+        .price-glow {
+            animation: glow-pulse 2s infinite alternate;
+        }
+        @keyframes glow-pulse {
+            from { text-shadow: 0 0 10px #ffd700, 0 0 20px #ffd700; }
+            to { text-shadow: 0 0 20px #ffd700, 0 0 30px #ffaa00; }
+        }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.4; }
+        
+        /* Toast Notification */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+        .toast {
+            background: rgba(0, 0, 0, 0.9); border: 1px solid var(--neon-gold); color: var(--neon-gold);
+            padding: 15px 25px; margin-top: 10px; border-radius: 4px; font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem; box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+            animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; gap: 10px;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateX(100%); } }
+
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col relative">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="w-full border-b border-gray-800 bg-black/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-3">
+                    <!-- Restored Atom Logo with Cyan Brand Color -->
+                    <i class="fas fa-atom text-3xl text-cyan-400 animate-spin-slow"></i>
+                    <div>
+                        <span class="text-2xl font-bold tracking-wider text-white glitch" data-text="EXAMIFY">EXAMIFY</span>
+                        <!-- Restored Cyan subtext for brand consistency -->
+                        <p class="text-[10px] text-cyan-400 tracking-[0.2em] uppercase">Test Series v3.0</p>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <span class="px-3 py-1 rounded-full border border-yellow-500/30 bg-yellow-500/10 text-yellow-400 text-xs font-bold uppercase tracking-wider">
+                        <i class="fas fa-star text-[10px] mr-1"></i> PAST PAPERS EDITION
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        
+        <div class="text-center mb-12 mt-4 relative">
+            <!-- Price Badge -->
+            <div class="absolute top-0 right-0 md:right-1/4 transform translate-x-4 -translate-y-8 rotate-12 bg-red-600 text-white font-bold py-1 px-3 text-xs rounded shadow-lg z-10 animate-bounce">
+                LIMITED SLOTS
+            </div>
+
+            <h1 class="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-orange-500 to-red-500 mb-4 drop-shadow-[0_0_15px_rgba(255,215,0,0.3)]">
+                WEEKLY TEST SERIES
+            </h1>
+            <p class="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto font-light mb-6">
+                Attempt Past Paper Questions & Master the Pattern.
+            </p>
+            
+            <!-- Updated Fee Display -->
+            <div class="inline-flex items-center gap-4 bg-yellow-900/20 border border-yellow-500/50 rounded-full px-8 py-3 backdrop-blur-sm">
+                <span class="text-gray-400 text-sm uppercase tracking-widest">Whole Week Fee:</span>
+                <span class="text-3xl font-bold text-yellow-400 price-glow">100 PKR</span>
+                <span class="text-xs text-yellow-600 font-bold font-mono tracking-widest">ONLY</span>
+            </div>
+        </div>
+
+        <!-- Schedule Grid -->
+        <div id="schedule-grid" class="flex flex-wrap justify-center gap-6 max-w-7xl mx-auto">
+            <!-- Cards injected via JS -->
+        </div>
+
+        <!-- CTA Section -->
+        <div class="mt-16 relative rounded-2xl p-[1px] bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500 overflow-hidden">
+            <div class="relative bg-black rounded-2xl p-8 md:p-12 text-center overflow-hidden group">
+                <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:30px_30px]"></div>
+                
+                <h2 class="text-3xl font-bold text-white mb-4 relative z-10">SECURE YOUR SEAT</h2>
+                <p class="text-gray-400 mb-8 max-w-xl mx-auto relative z-10">
+                    Get access to all tests + checking + discussion for just <span class="text-yellow-400 font-bold">100 PKR</span>.
+                </p>
+                <button onclick="openPaymentModal()" class="relative z-10 group bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-300 font-bold py-4 px-10 rounded border border-yellow-500/50 transition duration-300">
+                    REGISTER NOW
+                    <i class="fas fa-credit-card ml-2 text-xl group-hover:scale-110 transition-transform"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 bg-black/80 backdrop-blur pt-8 pb-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-500 text-sm">© 2026 EXAMIFY SYSTEMS. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+        <div class="bg-gray-900 border border-yellow-500/50 rounded-2xl p-6 max-w-md w-full relative shadow-[0_0_30px_rgba(255,215,0,0.2)] transform transition-all scale-95 opacity-0" id="payment-modal-content">
+            <button onclick="closePaymentModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition"><i class="fas fa-times text-xl"></i></button>
+            
+            <div class="text-center mb-6">
+                <div class="inline-block p-3 rounded-full bg-yellow-500/10 mb-3 text-yellow-400 border border-yellow-500/30">
+                    <i class="fas fa-university text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white brand-font tracking-wide">BANK TRANSFER</h2>
+                <p class="text-gray-400 text-sm mt-1">Send <span class="text-yellow-400 font-bold">100 PKR</span> to any account below.</p>
+            </div>
+
+            <div class="space-y-3 mb-6 max-h-[60vh] overflow-y-auto pr-1 custom-scrollbar">
+                
+                <!-- JazzCash -->
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 relative group hover:border-red-500/50 hover:bg-red-500/5 transition cursor-pointer" onclick="copyToClipboard('03108447871')">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="h-10 w-10 rounded-lg bg-red-600/20 flex items-center justify-center text-red-500 font-bold text-lg">
+                                J
+                            </div>
+                            <div class="text-left">
+                                <p class="text-xs text-red-400 font-bold uppercase tracking-wider mb-0.5">JazzCash</p>
+                                <p class="text-xs text-gray-400">Title: <span class="text-gray-300">Kashif U Rehman</span></p>
+                            </div>
+                        </div>
+                        <button class="text-gray-500 group-hover:text-red-400 transition"><i class="far fa-copy"></i></button>
+                    </div>
+                    <div class="mt-2 bg-black/30 p-2 rounded border border-white/5">
+                        <p class="font-mono text-sm font-bold text-white tracking-wider break-all">0310 8447871</p>
+                    </div>
+                </div>
+
+                <!-- Allied Bank -->
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 relative group hover:border-orange-500/50 hover:bg-orange-500/5 transition cursor-pointer" onclick="copyToClipboard('05240010152333830016')">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="h-10 w-10 rounded-lg bg-orange-600/20 flex items-center justify-center text-orange-500 font-bold text-lg">
+                                A
+                            </div>
+                            <div class="text-left">
+                                <p class="text-xs text-orange-400 font-bold uppercase tracking-wider mb-0.5">Allied Bank</p>
+                                <p class="text-xs text-gray-400">Title: <span class="text-gray-300">Kashif U Rehman</span></p>
+                            </div>
+                        </div>
+                        <button class="text-gray-500 group-hover:text-orange-400 transition"><i class="far fa-copy"></i></button>
+                    </div>
+                    <div class="mt-2 bg-black/30 p-2 rounded border border-white/5">
+                        <p class="font-mono text-sm font-bold text-white tracking-wider break-all">05240010152333830016</p>
+                    </div>
+                </div>
+
+                <!-- Meezan Bank -->
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 relative group hover:border-purple-500/50 hover:bg-purple-500/5 transition cursor-pointer" onclick="copyToClipboard('00300113701831')">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="h-10 w-10 rounded-lg bg-purple-600/20 flex items-center justify-center text-purple-500 font-bold text-lg">
+                                M
+                            </div>
+                            <div class="text-left">
+                                <p class="text-xs text-purple-400 font-bold uppercase tracking-wider mb-0.5">Meezan Bank</p>
+                                <p class="text-xs text-gray-400">Title: <span class="text-gray-300">Kashif U Rehman</span></p>
+                            </div>
+                        </div>
+                        <button class="text-gray-500 group-hover:text-purple-400 transition"><i class="far fa-copy"></i></button>
+                    </div>
+                    <div class="mt-2 bg-black/30 p-2 rounded border border-white/5">
+                        <p class="font-mono text-sm font-bold text-white tracking-wider break-all">00300113701831</p>
+                    </div>
+                </div>
+                
+                <!-- Info Note -->
+                <div class="flex gap-3 p-3 bg-yellow-900/10 border border-yellow-900/30 rounded-lg mt-4">
+                    <i class="fas fa-info-circle text-yellow-500 mt-0.5 text-sm"></i>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Tap any card to copy the Account Number. Send screenshot via WhatsApp after payment.
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="confirmPayment()" class="w-full bg-gradient-to-r from-yellow-500 to-orange-600 hover:from-yellow-400 hover:to-orange-500 text-black font-bold py-3.5 rounded-xl transition duration-300 shadow-[0_0_20px_rgba(255,215,0,0.3)] flex items-center justify-center gap-2 group">
+                <span>SEND SCREENSHOT</span>
+                <i class="fab fa-whatsapp text-lg group-hover:scale-110 transition-transform"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script>
+        // Data Structure for Test Series
+        const scheduleData = [
+            {
+                id: 1,
+                day: "Test 01",
+                subject: "Chemistry",
+                topic: "INDUSTRIAL CHEMISTRY",
+                status: "REGISTRATION OPEN",
+                icon: "fa-flask",
+                color: "text-yellow-400",
+                borderColor: "border-yellow-500/30",
+                bgGradient: "from-yellow-900/20"
+            },
+            {
+                id: 2,
+                day: "Test 02",
+                subject: "Biology",
+                topic: "BIOTECHNOLOGY",
+                status: "REGISTRATION OPEN",
+                icon: "fa-dna",
+                color: "text-green-400",
+                borderColor: "border-green-500/30",
+                bgGradient: "from-green-900/20"
+            },
+            {
+                id: 3,
+                day: "Test 03",
+                subject: "Physics",
+                topic: "FLUID DYNAMICS",
+                status: "REGISTRATION OPEN",
+                icon: "fa-atom",
+                color: "text-purple-400",
+                borderColor: "border-purple-500/30",
+                bgGradient: "from-purple-900/20"
+            },
+            {
+                id: 4,
+                day: "Test 04",
+                subject: "English",
+                topic: "FIGURATIVE LANGUAGE",
+                status: "REGISTRATION OPEN",
+                icon: "fa-book-open-reader",
+                color: "text-orange-400",
+                borderColor: "border-orange-500/30",
+                bgGradient: "from-orange-900/20"
+            },
+            {
+                id: 5,
+                day: "Test 05",
+                subject: "Logical Reasoning",
+                topic: "CRITICAL THINKING",
+                status: "REGISTRATION OPEN",
+                icon: "fa-brain",
+                color: "text-red-500",
+                borderColor: "border-red-500/30",
+                bgGradient: "from-red-900/20"
+            }
+        ];
+
+        const grid = document.getElementById('schedule-grid');
+
+        // Render Cards
+        scheduleData.forEach(item => {
+            const card = document.createElement('div');
+            
+            // Using precise calc widths to ensure perfect alignment with gap-6 (24px)
+            // Mobile: 100%, Tablet: 2 per row, Desktop: 3 per row (Last row centered)
+            card.className = `glass-card rounded-xl p-6 ${item.borderColor} flex flex-col justify-between w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] group min-h-[220px] hover:z-10`;
+            
+            card.innerHTML = `
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition duration-500">
+                    <i class="fas ${item.icon} text-8xl ${item.color}"></i>
+                </div>
+                
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold px-2 py-1 rounded bg-white/5 border border-white/10 text-gray-300 uppercase tracking-wider">
+                            ${item.day}
+                        </span>
+                        <i class="fas ${item.icon} text-2xl ${item.color} drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]"></i>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-white mb-1 group-hover:translate-x-1 transition duration-300">${item.subject}</h3>
+                    <div class="h-0.5 w-12 bg-gray-700 mb-3 group-hover:w-20 group-hover:bg-current ${item.color} transition-all duration-300"></div>
+                    <p class="text-lg font-medium text-gray-300 mb-6 font-mono">${item.topic}</p>
+                </div>
+
+                <div class="mt-auto">
+                    <div class="flex items-center gap-2 mb-4 text-xs text-gray-400">
+                        <i class="fas fa-check-circle text-green-500"></i>
+                        <span>Status: <span class="text-green-400 font-semibold tracking-wide">${item.status}</span></span>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // Toast System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let icon = type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
+            
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fas ${icon}"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.5s ease-in forwards';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // Modal Functions
+        function openPaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            const content = document.getElementById('payment-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closePaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            const content = document.getElementById('payment-modal-content');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Account Number Copied!', 'success');
+            }).catch(err => {
+                showToast('Failed to copy', 'info');
+            });
+        }
+
+        function confirmPayment() {
+            const msg = "Hello Examify! I have sent the 100 PKR payment for the Test Session. Here is my screenshot.";
+            window.open(`https://wa.me/923108447871?text=${encodeURIComponent(msg)}`, '_blank');
+            closePaymentModal();
+        }
+
+        // Registration Protocol (Deprecated by Modal, but keeping generic function if needed)
+        function registerForTest(subject = null) {
+            openPaymentModal();
+        }
+
+        // Close modal on outside click
+        document.getElementById('payment-modal').addEventListener('click', function(e) {
+            if (e.target === this) closePaymentModal();
+        });
+
+        // Particle Animation Canvas
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.15)'; // Gold tint
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const particleCount = Math.min(window.innerWidth / 10, 100); 
+            for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        animate();
+
+    </script>
+</body>
+</html>
